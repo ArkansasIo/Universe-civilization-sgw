@@ -1,0 +1,8 @@
+{
+  "name": "Remix Remix Universe Civilization: Empire at Wars",
+  "description": "Command interface for Universe Civilization: Empire at Wars, featuring strategic empire management, turn processing, military combat, covert espionage, armory, and planetary expansion.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
