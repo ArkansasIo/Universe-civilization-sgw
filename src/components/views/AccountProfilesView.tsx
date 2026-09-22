@@ -72,6 +72,8 @@ export const AccountProfilesView: React.FC<AccountProfilesViewProps> = ({
     e.preventDefault();
     onUpdateProfile({
       name: commanderName,
+      displayName: commanderName,
+      username: commanderName,
       title: selectedTitle,
       avatarUrl: selectedAvatar,
     });
@@ -92,6 +94,8 @@ export const AccountProfilesView: React.FC<AccountProfilesViewProps> = ({
     if (active) {
       onUpdateProfile({
         name: active.commanderName,
+        displayName: active.commanderName,
+        username: active.commanderName,
         title: active.title,
         race: active.race,
         avatarUrl: active.avatarUrl,

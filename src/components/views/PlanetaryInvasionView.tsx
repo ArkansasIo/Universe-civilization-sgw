@@ -49,6 +49,12 @@ export const PlanetaryInvasionView: React.FC<PlanetaryInvasionViewProps> = ({
       return;
     }
 
+    if (troops > resources.attackUnits) {
+      sound.play('warning');
+      setFeedback(`Insufficient attack troops. You currently have ${resources.attackUnits.toLocaleString()} attack infantry.`);
+      return;
+    }
+
     if (resources.attackTurns < 10) {
       sound.play('warning');
       setFeedback('Insufficient attack turns to launch planetary invasion (Requires 10 Turns).');
@@ -59,10 +65,12 @@ export const PlanetaryInvasionView: React.FC<PlanetaryInvasionViewProps> = ({
 
     if (invasionPower >= colony.defenderStrength) {
       // Victory
+      const casualties = Math.min(troops, Math.max(1, Math.round(troops * 0.05)));
       sound.play('confirm');
       onUpdateResources({
         attackTurns: resources.attackTurns - 10,
         naquadah: resources.naquadah + colony.rewardNaquadah,
+        attackUnits: Math.max(0, resources.attackUnits - casualties),
       });
 
       setColonies(
@@ -70,14 +78,16 @@ export const PlanetaryInvasionView: React.FC<PlanetaryInvasionViewProps> = ({
           c.id === colonyId ? { ...c, status: 'Conquered' } : c
         )
       );
-      setFeedback(`Victory! Planetary invasion of ${colony.name} successful. Plundered ${colony.rewardNaquadah.toLocaleString()} NQ!`);
+      setFeedback(`Victory! Planetary invasion of ${colony.name} successful. Plundered ${colony.rewardNaquadah.toLocaleString()} NQ! (${casualties.toLocaleString()} troops lost in action).`);
     } else {
       // Defeat
+      const casualties = Math.min(troops, Math.max(5, Math.round(troops * 0.2)));
       sound.play('warning');
       onUpdateResources({
         attackTurns: resources.attackTurns - 10,
+        attackUnits: Math.max(0, resources.attackUnits - casualties),
       });
-      setFeedback(`Invasion repelled! Defender garrison overwhelmed our invasion force (${invasionPower.toLocaleString()} vs ${colony.defenderStrength.toLocaleString()}).`);
+      setFeedback(`Invasion repelled! Defender garrison overwhelmed our invasion force (${invasionPower.toLocaleString()} vs ${colony.defenderStrength.toLocaleString()}). Lost ${casualties.toLocaleString()} troops.`);
     }
   };
 
@@ -111,15 +121,43 @@ export const PlanetaryInvasionView: React.FC<PlanetaryInvasionViewProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
           <div>
-            <label className="block text-[11px] font-bold text-[#555555] uppercase tracking-wider mb-2">
-              Committed Ground Troops / Population
-            </label>
+            <div className="flex items-center justify-between mb-2">
+              <label className="block text-[11px] font-bold text-[#555555] uppercase tracking-wider">
+                Committed Ground Troops / Population
+              </label>
+              <span className="text-[10px] font-mono text-[#777777]">
+                Available: <strong className="text-[#111111]">{resources.attackUnits.toLocaleString()}</strong>
+              </span>
+            </div>
             <input
               type="number"
               value={deployedTroops}
               onChange={(e) => setDeployedTroops(e.target.value)}
               className="w-full bg-[#fafafa] border border-[#dedede] px-3 py-2.5 font-mono text-[#111111] focus:outline-none focus:border-[#111111]"
             />
+            <div className="flex gap-2 mt-2">
+              <button
+                type="button"
+                onClick={() => setDeployedTroops(Math.floor(resources.attackUnits * 0.25).toString())}
+                className="px-2 py-1 text-[10px] font-mono bg-[#eeeeee] hover:bg-[#dddddd] text-[#333333] cursor-pointer"
+              >
+                25%
+              </button>
+              <button
+                type="button"
+                onClick={() => setDeployedTroops(Math.floor(resources.attackUnits * 0.5).toString())}
+                className="px-2 py-1 text-[10px] font-mono bg-[#eeeeee] hover:bg-[#dddddd] text-[#333333] cursor-pointer"
+              >
+                50%
+              </button>
+              <button
+                type="button"
+                onClick={() => setDeployedTroops(resources.attackUnits.toString())}
+                className="px-2 py-1 text-[10px] font-mono bg-[#eeeeee] hover:bg-[#dddddd] text-[#333333] cursor-pointer"
+              >
+                Max ({resources.attackUnits.toLocaleString()})
+              </button>
+            </div>
           </div>
           <div className="bg-[#fafafa] p-4 border border-[#dedede]">
             <span className="text-[10px] font-bold text-[#777777] uppercase block">Calculated Invasion Strength</span>

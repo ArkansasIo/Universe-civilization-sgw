@@ -53,6 +53,27 @@ export const StargateNetworkView: React.FC<StargateNetworkViewProps> = ({
     }, 2500);
   };
 
+  const handleSendSGTeam = () => {
+    if (!activeWormhole) return;
+    if (resources.attackTurns < 1) {
+      sound.play('warning');
+      setFeedback('Insufficient attack turns to dispatch an SG Reconnaissance Unit (Requires 1 Turn).');
+      return;
+    }
+
+    const gate = gates.find((g) => g.id === activeWormhole);
+    const lootNaq = Math.floor(Math.random() * 25000 + 15000);
+    const lootCrystal = Math.floor(Math.random() * 15000 + 8000);
+
+    sound.play('success');
+    onUpdateResources({
+      attackTurns: resources.attackTurns - 1,
+      naquadah: resources.naquadah + lootNaq,
+      crystal: (resources.crystal ?? 0) + lootCrystal,
+    });
+    setFeedback(`SG-1 Reconnaissance Unit returned through the gate from ${gate?.name || 'the off-world planet'}! Recovered ${lootNaq.toLocaleString()} Naquadah and ${lootCrystal.toLocaleString()} Crystal.`);
+  };
+
   const handleDisconnect = () => {
     sound.play('click');
     setActiveWormhole(null);
@@ -96,13 +117,23 @@ export const StargateNetworkView: React.FC<StargateNetworkViewProps> = ({
         </div>
 
         {activeWormhole && (
-          <button
-            type="button"
-            onClick={handleDisconnect}
-            className="px-4 py-2 bg-rose-600 text-white font-bold text-xs uppercase tracking-wider hover:bg-rose-700 transition-colors cursor-pointer"
-          >
-            Close Iris / Disconnect ✕
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleSendSGTeam}
+              className="px-3.5 py-2 bg-emerald-700 text-white font-bold text-xs uppercase tracking-wider hover:bg-emerald-800 transition-colors cursor-pointer flex items-center gap-1.5"
+            >
+              <Sparkles size={13} />
+              <span>Deploy SG Team (1 Turn)</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleDisconnect}
+              className="px-3.5 py-2 bg-rose-600 text-white font-bold text-xs uppercase tracking-wider hover:bg-rose-700 transition-colors cursor-pointer"
+            >
+              Close Iris ✕
+            </button>
+          </div>
         )}
       </div>
 

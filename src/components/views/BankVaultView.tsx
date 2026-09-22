@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Shield, Landmark, ArrowUpRight, CheckCircle2, TrendingUp, DollarSign } from 'lucide-react';
 import { sound } from '../../sound';
 import { PlayerResources } from '../../types';
@@ -12,11 +12,17 @@ export const BankVaultView: React.FC<BankVaultViewProps> = ({
   resources,
   onUpdateResources,
 }) => {
-  const [depositedNaquadah, setDepositedNaquadah] = useState<number>(50000);
+  const [depositedNaquadah, setDepositedNaquadah] = useState<number>(resources.bankedNaquadah || 50000);
   const [depositInput, setDepositInput] = useState<string>('10000');
   const [withdrawInput, setWithdrawInput] = useState<string>('10000');
   const [vaultLevel, setVaultLevel] = useState<number>(2);
   const [feedback, setFeedback] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof resources.bankedNaquadah === 'number') {
+      setDepositedNaquadah(resources.bankedNaquadah);
+    }
+  }, [resources.bankedNaquadah]);
 
   const interestRate = 0.05 + vaultLevel * 0.02; // 7% to 25% per turn
   const maxCapacity = vaultLevel * 250000;
@@ -41,8 +47,9 @@ export const BankVaultView: React.FC<BankVaultViewProps> = ({
     sound.play('confirm');
     onUpdateResources({
       naquadah: resources.naquadah - amount,
+      bankedNaquadah: (resources.bankedNaquadah || 0) + amount,
     });
-    setDepositedNaquadah(depositedNaquadah + amount);
+    setDepositedNaquadah((prev) => prev + amount);
     setFeedback(`Successfully deposited ${amount.toLocaleString()} NQ into secure Imperial Vault.`);
   };
 
@@ -60,8 +67,9 @@ export const BankVaultView: React.FC<BankVaultViewProps> = ({
     sound.play('confirm');
     onUpdateResources({
       naquadah: resources.naquadah + amount,
+      bankedNaquadah: Math.max(0, (resources.bankedNaquadah || 0) - amount),
     });
-    setDepositedNaquadah(depositedNaquadah - amount);
+    setDepositedNaquadah((prev) => Math.max(0, prev - amount));
     setFeedback(`Successfully withdrew ${amount.toLocaleString()} NQ from Imperial Vault.`);
   };
 

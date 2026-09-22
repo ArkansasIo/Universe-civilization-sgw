@@ -614,6 +614,28 @@ export interface StoreItem {
   quantityOwned?: number;
 }
 
+export interface CosmeticRewardDetails {
+  id: string;
+  name: string;
+  type: 'skin' | 'avatar' | 'title' | 'engine_trail' | 'hologram';
+  rarity: 'rare' | 'epic' | 'legendary' | 'mythic';
+  icon: string;
+  description: string;
+  previewColor: string;
+  equipped?: boolean;
+}
+
+export interface ResourceBonusDetails {
+  naquadah?: number;
+  metal?: number;
+  crystal?: number;
+  deuterium?: number;
+  energy?: number;
+  attackTurns?: number;
+  darkMatter?: number;
+  attackUnits?: number;
+}
+
 export interface BattlePassTier {
   level: number;
   requiredXp: number;
@@ -622,12 +644,15 @@ export interface BattlePassTier {
     type: 'resource' | 'ship' | 'currency' | 'speedup';
     quantity: number;
     icon: string;
+    resourceBonus?: ResourceBonusDetails;
   };
   eliteReward: {
     name: string;
     type: 'darkMatter' | 'titanShip' | 'relic' | 'exclusiveTitle' | 'skin';
     quantity: number;
     icon: string;
+    cosmeticReward?: CosmeticRewardDetails;
+    resourceBonus?: ResourceBonusDetails;
   };
   claimedFree?: boolean;
   claimedElite?: boolean;

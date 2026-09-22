@@ -2003,6 +2003,7 @@ export default function App() {
                 onChangeGovernment={handleChangeGovernment}
                 onToggleVacation={handleToggleVacation}
                 onAscend={handleAscend}
+                onLogout={handleLogout}
               />
             )}
 

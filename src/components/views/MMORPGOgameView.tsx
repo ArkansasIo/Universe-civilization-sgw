@@ -219,7 +219,10 @@ export const MMORPGOgameView: React.FC<MMORPGOgameViewProps> = ({
                   min={1}
                   max={selectedServer.galaxiesCount}
                   value={galaxy}
-                  onChange={(e) => setGalaxy(Math.max(1, Math.min(selectedServer.galaxiesCount, Number(e.target.value))))}
+                  onChange={(e) => {
+                    const v = parseInt(e.target.value, 10);
+                    if (!isNaN(v)) setGalaxy(Math.max(1, Math.min(selectedServer.galaxiesCount, v)));
+                  }}
                   className="w-16 border border-[#dedede] p-1.5 text-center font-mono font-bold text-sm"
                 />
               </div>
@@ -231,7 +234,10 @@ export const MMORPGOgameView: React.FC<MMORPGOgameViewProps> = ({
                   min={1}
                   max={selectedServer.systemsPerGalaxy}
                   value={system}
-                  onChange={(e) => setSystem(Math.max(1, Math.min(selectedServer.systemsPerGalaxy, Number(e.target.value))))}
+                  onChange={(e) => {
+                    const v = parseInt(e.target.value, 10);
+                    if (!isNaN(v)) setSystem(Math.max(1, Math.min(selectedServer.systemsPerGalaxy, v)));
+                  }}
                   className="w-20 border border-[#dedede] p-1.5 text-center font-mono font-bold text-sm"
                 />
               </div>
