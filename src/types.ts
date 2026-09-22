@@ -679,6 +679,25 @@ export interface BattlePassState {
   xpToNextLevel: number;
   hasElitePass: boolean;
   totalXpEarned: number;
+  battlePassPoints?: number;
+}
+
+export interface BattlePassShopItem {
+  id: string;
+  name: string;
+  category: 'unit_skin' | 'resource_bundle';
+  description: string;
+  pricePoints: number;
+  icon: string;
+  rarity: 'rare' | 'epic' | 'legendary' | 'mythic';
+  unitTarget?: string;
+  previewColor?: string;
+  accentColor?: string;
+  bonusEffect?: string;
+  resourceBonus?: ResourceBonusDetails;
+  cosmeticDetails?: CosmeticRewardDetails;
+  purchased?: boolean;
+  purchaseCount?: number;
 }
 
 // ==========================================
@@ -902,6 +921,43 @@ export interface InterstellarCelestialObject {
   tacticalEffect: string;
   coordinates: string;
   description: string;
+}
+
+export type StargateGalaxy = 'Milky Way' | 'Pegasus' | 'Ori Galaxy' | 'Destiny Cosmic Void' | 'Ida Galaxy';
+export type NpcThreatLevel = 'Harmless / Pacifist' | 'Moderate / Cautious' | 'High / Aggressive' | 'Extinction Level / Cataclysmic';
+export type NpcDiplomaticStatus = 'Hostile' | 'Neutral' | 'Alliance Partner' | 'Rogue / Marauder' | 'Ascended / Beyond Contact';
+
+export interface StargateNpcRace {
+  id: string;
+  name: string;
+  designationOrTitle: string;
+  canonicalSeries: 'Stargate SG-1' | 'Stargate Atlantis' | 'Stargate Universe' | 'The Ark of Truth';
+  galaxy: StargateGalaxy;
+  homeworld: string;
+  stargateAddress: string;
+  classification: 'Organic Humanoid' | 'Bio-Mechanical' | 'Synthetic / Nanite' | 'Parasitic Symbiote' | 'Higher Energy / Ascended' | 'Amphibious / Reptilian';
+  threatLevel: NpcThreatLevel;
+  diplomaticStatus: NpcDiplomaticStatus;
+  factionLeader: string;
+  flagshipClass: string;
+  fleetStrength: number;
+  tacticalTraits: string[];
+  loreDescription: string;
+  firstAppearanceEpisode: string;
+  combatStats: {
+    attackBonusPercent: number;
+    shieldHarmonicsPercent: number;
+    sensorStealthPercent: number;
+    technologicalTier: number;
+  };
+  resourceLoot: {
+    naquadah: number;
+    metalOrTrinium: number;
+    crystal: number;
+    deuterium: number;
+  };
+  avatarEmoji: string;
+  sigilColor: string;
 }
 
 

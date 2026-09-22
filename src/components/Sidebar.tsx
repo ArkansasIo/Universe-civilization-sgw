@@ -29,9 +29,9 @@ const NAV_SECTIONS: NavSection[] = [
     items: [
       { id: 'dashboard', label: 'Dashboard' },
       { id: 'turn-system', label: 'Turn System (6 Turns/Min)' },
-      { id: 'account-profiles', label: 'Commander Slots & Profiles' },
+      { id: 'commander-hq', label: 'Commander HQ & Officers' },
+      { id: 'player-profile', label: 'Player Profile & Dossier' },
       { id: 'store-battlepass', label: 'Store & Battle Pass' },
-      { id: 'account-info', label: 'Account Information' },
       { id: 'resources', label: 'Resources' },
       { id: 'income', label: 'Income' },
       { id: 'military-stats', label: 'Military Scores' },
@@ -95,6 +95,7 @@ const NAV_SECTIONS: NavSection[] = [
       { id: 'universe', label: 'Universe Galaxy Map' },
       { id: 'nms-universe', label: 'NMS Procedural Universe' },
       { id: 'stargate-network', label: 'Stargate & Jump Gates' },
+      { id: 'stargate-npc-races', label: '18 Stargate Alien Races' },
       { id: 'hyperspace-systems', label: 'Hyperspace & Motherships' },
       { id: 'shipyard', label: 'Orbital Shipyard' },
       { id: 'expeditions', label: 'Deep Space Expeditions' },
@@ -118,6 +119,7 @@ const NAV_SECTIONS: NavSection[] = [
     items: [
       { id: 'spy-log', label: 'Spy Log' },
       { id: 'enemy-intelligence', label: 'Enemy Intelligence' },
+      { id: 'stargate-npc-races', label: '18 Stargate Alien Races' },
     ],
   },
   {
@@ -176,11 +178,13 @@ const NAV_SECTIONS: NavSection[] = [
   },
   {
     id: 'account',
-    label: 'Account',
+    label: 'Account & Heritage',
     icon: '◌',
     items: [
+      { id: 'player-profile', label: 'Player Profile & Dossier' },
+      { id: 'commander-hq', label: 'Commander HQ & Staff' },
       { id: 'race', label: 'Race & Faction' },
-      { id: 'vacation', label: 'Vacation' },
+      { id: 'vacation', label: 'Sanctuary Shield' },
       { id: 'ascension', label: 'Ascension' },
     ],
   },

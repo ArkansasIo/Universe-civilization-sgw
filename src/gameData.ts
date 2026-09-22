@@ -15,6 +15,7 @@ import {
   Alliance,
   GameMessage,
 } from './types';
+import { CONVERT_NPC_RACES_TO_TARGET_REALMS } from './stargateNpcRacesData';
 
 export const RACES: Race[] = [
   {
@@ -1254,7 +1255,7 @@ export const INITIAL_PLAYER_WEAPONS: PlayerWeapon[] = [
   { id: 'pw-10', weaponTypeId: 'shd-portable-emp', quantity: 25, durability: 88 },
 ];
 
-export const TARGET_REALMS: TargetRealm[] = [
+const BASE_TARGET_REALMS: TargetRealm[] = [
   {
     id: 'tgt-1',
     commanderName: 'Lord Apophis',
@@ -1315,6 +1316,11 @@ export const TARGET_REALMS: TargetRealm[] = [
     defenseLevel: 5,
     antiCovertLevel: 5,
   },
+];
+
+export const TARGET_REALMS: TargetRealm[] = [
+  ...BASE_TARGET_REALMS,
+  ...CONVERT_NPC_RACES_TO_TARGET_REALMS(),
 ];
 
 export const INITIAL_MOTHERSHIP_MODULES: MothershipModule[] = [

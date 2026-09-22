@@ -1,240 +1,312 @@
 import React, { useState } from 'react';
-import { Disc, Radio, Shield, Zap, ArrowUpRight, CheckCircle2, Globe, Sparkles } from 'lucide-react';
+import {
+  Disc,
+  Radio,
+  Shield,
+  Zap,
+  Sparkles,
+  Layers,
+  Rocket,
+  Compass,
+  History,
+  CheckCircle2,
+  Atom,
+  Globe,
+} from 'lucide-react';
 import { sound } from '../../sound';
-import { STARGATE_NETWORK, StargateAddress } from '../../stargateData';
-import { PlayerResources } from '../../types';
+import {
+  STARGATE_NETWORK,
+  StargateAddress,
+} from '../../stargateData';
+import { PlayerResources, PlayerProfile } from '../../types';
+import { StargateDialerPanel } from './stargate/StargateDialerPanel';
+import { StargateAddressDirectory } from './stargate/StargateAddressDirectory';
+import { SubspaceJumpGatePanel } from './stargate/SubspaceJumpGatePanel';
+import { SupergateCrystalsPanel } from './stargate/SupergateCrystalsPanel';
+import { StargateNpcRacesView } from './StargateNpcRacesView';
 
 interface StargateNetworkViewProps {
   resources: PlayerResources;
   onUpdateResources: (res: Partial<PlayerResources>) => void;
+  profile?: PlayerProfile;
+  onUpdateProfile?: (updates: Partial<PlayerProfile>) => void;
+  onNavigate?: (route: string) => void;
 }
+
+type TabType = 'stargate-dhd' | 'address-directory' | 'jump-gates' | 'supergate-crystals' | 'alien-races';
 
 export const StargateNetworkView: React.FC<StargateNetworkViewProps> = ({
   resources,
   onUpdateResources,
+  profile,
+  onUpdateProfile,
+  onNavigate,
 }) => {
   const [gates, setGates] = useState<StargateAddress[]>(STARGATE_NETWORK);
-  const [selectedGateId, setSelectedGateId] = useState<string>(gates[0]?.id || '');
-  const [dialingSequence, setDialingSequence] = useState<string[]>([]);
-  const [isDialing, setIsDialing] = useState<boolean>(false);
+  const [selectedGateId, setSelectedGateId] = useState<string>('sg_atlantis');
   const [activeWormhole, setActiveWormhole] = useState<string | null>('sg_atlantis');
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const [irisClosed, setIrisClosed] = useState<boolean>(false);
+  const [activeTab, setActiveTab] = useState<TabType>('stargate-dhd');
+  const [feedback, setFeedback] = useState<string | null>(
+    'Stargate network active: Connected to Atlantis City-Ship (Lantea) in the Pegasus galaxy.'
+  );
+  const [logs, setLogs] = useState<string[]>([
+    'Subspace event horizon stabilized between Earth Alpha Site and Atlantis.',
+    'Jump Gate Relay capacitors synchronized across 4 orbital moon bases.',
+  ]);
 
   const activeGate = gates.find((g) => g.id === selectedGateId) || gates[0];
 
-  const handleDialChevron = (symbol: string) => {
-    if (isDialing) return;
-    sound.play('click');
-    if (dialingSequence.length < 7) {
-      const nextSeq = [...dialingSequence, symbol];
-      setDialingSequence(nextSeq);
-      if (nextSeq.length === 7) {
-        // Trigger Dialing
-        executeDial(activeGate, nextSeq);
-      }
-    }
+  const handleLogDebrief = (message: string) => {
+    setFeedback(message);
+    setLogs((prev) => [message, ...prev.slice(0, 7)]);
   };
 
-  const executeDial = (target: StargateAddress, seq: string[]) => {
-    setIsDialing(true);
-    sound.play('confirm');
-    setFeedback(`Engaging DHD chevrons for ${target.name}...`);
-
-    setTimeout(() => {
-      setIsDialing(false);
-      setActiveWormhole(target.id);
-      setGates(
-        gates.map((g) =>
-          g.id === target.id ? { ...g, status: 'connected' } : g
-        )
-      );
-      setFeedback(`Wormhole established with ${target.name}! Event horizon stable.`);
-      setDialingSequence([]);
-    }, 2500);
+  const handleEstablishWormhole = (target: StargateAddress) => {
+    setActiveWormhole(target.id);
+    setSelectedGateId(target.id);
+    setGates((prev) =>
+      prev.map((g) =>
+        g.id === target.id
+          ? { ...g, status: 'connected' }
+          : g.status === 'connected'
+          ? { ...g, status: 'offline' }
+          : g
+      )
+    );
+    handleLogDebrief(`Wormhole established with ${target.name}! Event horizon open and stable.`);
   };
 
-  const handleSendSGTeam = () => {
-    if (!activeWormhole) return;
-    if (resources.attackTurns < 1) {
-      sound.play('warning');
-      setFeedback('Insufficient attack turns to dispatch an SG Reconnaissance Unit (Requires 1 Turn).');
-      return;
-    }
-
-    const gate = gates.find((g) => g.id === activeWormhole);
-    const lootNaq = Math.floor(Math.random() * 25000 + 15000);
-    const lootCrystal = Math.floor(Math.random() * 15000 + 8000);
-
-    sound.play('success');
-    onUpdateResources({
-      attackTurns: resources.attackTurns - 1,
-      naquadah: resources.naquadah + lootNaq,
-      crystal: (resources.crystal ?? 0) + lootCrystal,
-    });
-    setFeedback(`SG-1 Reconnaissance Unit returned through the gate from ${gate?.name || 'the off-world planet'}! Recovered ${lootNaq.toLocaleString()} Naquadah and ${lootCrystal.toLocaleString()} Crystal.`);
-  };
-
-  const handleDisconnect = () => {
-    sound.play('click');
+  const handleDisconnectWormhole = () => {
     setActiveWormhole(null);
-    setGates(gates.map((g) => ({ ...g, status: 'offline' })));
-    setFeedback('Iris closed. Stargate wormhole disconnected safely.');
+    setGates((prev) => prev.map((g) => ({ ...g, status: 'offline' })));
+    handleLogDebrief('Iris closed. Event horizon collapsed. Stargate wormhole safely disengaged.');
+  };
+
+  const handleToggleIris = () => {
+    setIrisClosed((prev) => {
+      const next = !prev;
+      handleLogDebrief(
+        next
+          ? 'Titanium-Trinium Iris closed! Incoming matter and energy blasts will be disintegrated on contact.'
+          : 'Iris opened! Stargate event horizon clear for off-world travel and incoming personnel.'
+      );
+      return next;
+    });
   };
 
   return (
     <div id="stargate-network-view" className="space-y-6">
-      <div className="border border-[#dedede] bg-white p-6">
-        <div className="text-[9px] font-bold text-[#777777] tracking-[1.5px] uppercase mb-1">
-          ANCIENT STARGATE & JUMP GATE NETWORK · SUB-SPACE WORMHOLES
+      {/* Strategic Header */}
+      <div className="border border-[#dedede] bg-white p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div className="text-[9px] font-bold text-[#777777] tracking-[1.5px] uppercase mb-1 font-mono">
+            ANCIENT ASTRIA PORTA & SUBSPACE FLEET RELAYS
+          </div>
+          <h2 className="text-2xl font-bold text-[#111111] flex items-center gap-3">
+            <span>Stargate & Interstellar Jump Gates</span>
+            <span
+              className={`text-xs px-2.5 py-0.5 font-mono uppercase font-bold border ${
+                activeWormhole
+                  ? 'bg-sky-50 text-sky-800 border-sky-300'
+                  : 'bg-neutral-100 text-neutral-600 border-neutral-300'
+              }`}
+            >
+              {activeWormhole ? 'Event Horizon Active' : 'Stargate Idle'}
+            </span>
+          </h2>
+          <p className="text-sm text-[#666666] mt-1 max-w-3xl leading-relaxed">
+            Dial 7-to-9 chevron addresses through the Dial-Home Device (DHD), dispatch SG reconnaissance teams
+            across four galaxies, execute zero-deuterium subspace Jump Gate fleet teleportations, and harness the Ori Supergate.
+          </p>
         </div>
-        <h2 className="text-2xl font-bold text-[#111111]">Stargate & Interstellar Jump Gates</h2>
-        <p className="text-sm text-[#666666] mt-1 max-w-3xl leading-relaxed">
-          Dial DHD addresses across the Milky Way, Pegasus, and Universe galaxies, engage wormhole event horizons, and manage instantaneous interstellar jump gate transit nodes.
-        </p>
+
+        {/* Global Metric Badges */}
+        <div className="flex items-center gap-3 font-mono text-xs">
+          <div className="p-3 bg-[#fafafa] border border-[#dedede] text-right">
+            <span className="text-[9px] text-[#777777] uppercase block font-bold">Wormhole Status</span>
+            <strong className={`text-xs font-bold block ${activeWormhole ? 'text-sky-700' : 'text-neutral-500'}`}>
+              {activeWormhole ? 'CONNECTED' : 'DISCONNECTED'}
+            </strong>
+          </div>
+          <div className="p-3 bg-[#fafafa] border border-[#dedede] text-right">
+            <span className="text-[9px] text-[#777777] uppercase block font-bold">Defense Barrier</span>
+            <strong className={`text-xs font-bold block ${irisClosed ? 'text-amber-700' : 'text-emerald-700'}`}>
+              {irisClosed ? 'IRIS CLOSED' : 'IRIS OPEN'}
+            </strong>
+          </div>
+        </div>
       </div>
 
+      {/* Live Feedback & Alert Notification */}
       {feedback && (
-        <div className="p-4 bg-[#fafafa] border border-[#111111] border-l-4 text-xs font-semibold flex justify-between items-center">
-          <span>{feedback}</span>
-          <button type="button" onClick={() => setFeedback(null)} className="font-bold cursor-pointer">
+        <div
+          id="stargate-feedback-banner"
+          className="p-3.5 bg-white border border-[#111111] border-l-4 text-xs font-mono font-semibold flex justify-between items-center shadow-sm"
+        >
+          <div className="flex items-center gap-2 text-[#111111]">
+            <Radio size={14} className="text-sky-600 animate-pulse shrink-0" />
+            <span>{feedback}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setFeedback(null)}
+            className="text-xs text-[#777777] hover:text-[#111111] font-bold cursor-pointer ml-3"
+          >
             ✕
           </button>
         </div>
       )}
 
-      {/* Wormhole Status Banner */}
-      <div className={`p-6 border flex items-center justify-between ${activeWormhole ? 'bg-blue-50 border-blue-300' : 'bg-white border-[#dedede]'}`}>
-        <div className="flex items-center gap-3">
-          <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-white ${activeWormhole ? 'bg-blue-600 animate-pulse' : 'bg-neutral-400'}`}>
-            Ω
-          </div>
-          <div>
-            <span className="text-[10px] font-bold text-[#777777] uppercase block">Gate Network Status</span>
-            <strong className="text-base font-bold text-[#111111]">
-              {activeWormhole ? `Wormhole Active · Connected to ${gates.find(g => g.id === activeWormhole)?.name}` : 'Stargate Offline (Iris Closed)'}
-            </strong>
-          </div>
-        </div>
-
-        {activeWormhole && (
-          <div className="flex items-center gap-2">
+      {/* Navigation Sub-Tabs */}
+      <div className="flex flex-wrap gap-2 border-b border-[#dedede] pb-3">
+        {[
+          {
+            id: 'stargate-dhd',
+            label: '1. Ancient Stargate & DHD Console',
+            icon: Disc,
+          },
+          {
+            id: 'address-directory',
+            label: '2. Off-World Address Book & SG Teams',
+            icon: Compass,
+          },
+          {
+            id: 'jump-gates',
+            label: '3. Subspace Jump Gate Relay (Fleet Transit)',
+            icon: Rocket,
+          },
+          {
+            id: 'supergate-crystals',
+            label: '4. Ori Supergate & Control Crystals',
+            icon: Atom,
+          },
+          {
+            id: 'alien-races',
+            label: '5. 18 Stargate Alien Races Dossier',
+            icon: Globe,
+          },
+        ].map((tab) => {
+          const Icon = tab.icon;
+          const isActive = activeTab === tab.id;
+          return (
             <button
+              key={tab.id}
+              id={`tab-${tab.id}`}
               type="button"
-              onClick={handleSendSGTeam}
-              className="px-3.5 py-2 bg-emerald-700 text-white font-bold text-xs uppercase tracking-wider hover:bg-emerald-800 transition-colors cursor-pointer flex items-center gap-1.5"
+              onClick={() => {
+                sound.play('click');
+                setActiveTab(tab.id as TabType);
+              }}
+              className={`py-2 px-3.5 text-xs font-bold uppercase tracking-wider font-mono border transition-all cursor-pointer flex items-center gap-2 ${
+                isActive
+                  ? 'bg-[#111111] text-white border-[#111111] shadow-sm'
+                  : 'bg-white text-[#555555] border-[#dedede] hover:border-[#111111] hover:text-[#111111]'
+              }`}
             >
-              <Sparkles size={13} />
-              <span>Deploy SG Team (1 Turn)</span>
+              <Icon size={14} className={isActive ? 'text-amber-400' : 'text-[#777777]'} />
+              <span>{tab.label}</span>
             </button>
-            <button
-              type="button"
-              onClick={handleDisconnect}
-              className="px-3.5 py-2 bg-rose-600 text-white font-bold text-xs uppercase tracking-wider hover:bg-rose-700 transition-colors cursor-pointer"
-            >
-              Close Iris ✕
-            </button>
-          </div>
-        )}
+          );
+        })}
       </div>
 
-      {/* Gates Selector & DHD Dialing Matrix */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-5 border border-[#dedede] bg-white p-6 space-y-4">
-          <div className="border-b border-[#eeeeee] pb-3">
-            <h3 className="font-bold text-sm text-[#111111] uppercase tracking-wider">
-              Stargate Address Book ({gates.length})
-            </h3>
-            <span className="text-xs text-[#777777]">Select gate to dial via DHD</span>
-          </div>
+      {/* Tab 1: Stargate & DHD Dialer Console */}
+      {activeTab === 'stargate-dhd' && (
+        <StargateDialerPanel
+          activeGate={activeGate}
+          activeWormhole={activeWormhole}
+          irisClosed={irisClosed}
+          onToggleIris={handleToggleIris}
+          onEstablishWormhole={handleEstablishWormhole}
+          onDisconnectWormhole={handleDisconnectWormhole}
+          resources={resources}
+        />
+      )}
 
-          <div className="space-y-2 max-h-[420px] overflow-y-auto pr-1">
-            {gates.map((g) => {
-              const isSelected = g.id === activeGate?.id;
-              const isConnected = g.id === activeWormhole;
-              return (
-                <div
-                  key={g.id}
-                  onClick={() => {
-                    sound.play('click');
-                    setSelectedGateId(g.id);
-                  }}
-                  className={`p-3.5 border cursor-pointer transition-colors flex items-center justify-between ${
-                    isSelected ? 'bg-[#111111] text-white border-[#111111]' : 'bg-[#fafafa] border-[#dedede] hover:border-[#111111]'
-                  }`}
-                >
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <Globe size={15} className={isSelected ? 'text-white' : 'text-[#777777]'} />
-                      <strong className="text-xs font-bold">{g.name}</strong>
-                    </div>
-                    <div className={`text-[10px] mt-0.5 font-mono ${isSelected ? 'text-neutral-300' : 'text-[#777777]'}`}>
-                      Galaxy: {g.galaxy} · {g.securityLevel}
-                    </div>
-                  </div>
-                  <div className={`text-right font-mono text-xs font-bold ${isConnected ? 'text-blue-400' : 'text-[#777777]'}`}>
-                    {isConnected ? 'CONNECTED' : g.status.toUpperCase()}
-                  </div>
-                </div>
-              );
-            })}
+      {/* Tab 2: Stargate Address Directory & SG Teams */}
+      {activeTab === 'address-directory' && (
+        <StargateAddressDirectory
+          gates={gates}
+          selectedGateId={selectedGateId}
+          onSelectGate={(gate) => {
+            setSelectedGateId(gate.id);
+            setActiveTab('stargate-dhd');
+          }}
+          activeWormhole={activeWormhole}
+          resources={resources}
+          onUpdateResources={onUpdateResources}
+          onLogDebrief={handleLogDebrief}
+          onIncrementStargateCount={() => {
+            // increment career stats if applicable
+            if (profile && onUpdateProfile) {
+              onUpdateProfile({});
+            }
+          }}
+        />
+      )}
+
+      {/* Tab 3: Subspace Jump Gate Network (Fleet Relays) */}
+      {activeTab === 'jump-gates' && (
+        <SubspaceJumpGatePanel
+          resources={resources}
+          onUpdateResources={onUpdateResources}
+          onLogDebrief={handleLogDebrief}
+        />
+      )}
+
+      {/* Tab 4: Ori Supergate & Ancient Crystals */}
+      {activeTab === 'supergate-crystals' && (
+        <SupergateCrystalsPanel
+          resources={resources}
+          onUpdateResources={onUpdateResources}
+          onLogDebrief={handleLogDebrief}
+        />
+      )}
+
+      {/* Tab 5: 18 Stargate Alien Races Dossier */}
+      {activeTab === 'alien-races' && (
+        <StargateNpcRacesView
+          playerProfile={profile || {
+            id: 'p1',
+            username: 'Commander',
+            displayName: 'Commander',
+            race: 'tauri',
+            governmentId: 'sgc_treaty',
+            rankName: 'Major General',
+            rankLevel: 5,
+            glory: 1000,
+            reputation: 1000,
+            defconLevel: 2,
+            vacationUntil: null,
+            ascended: false,
+            lastTurnAt: new Date().toISOString(),
+          }}
+          resources={resources}
+          onNavigate={onNavigate}
+        />
+      )}
+
+      {/* Bottom Subspace Telemetry Transit Logs */}
+      <div className="border border-[#dedede] bg-white p-5 space-y-2">
+        <div className="flex items-center justify-between border-b border-[#eeeeee] pb-2">
+          <div className="flex items-center gap-2">
+            <History size={14} className="text-[#555555]" />
+            <h4 className="text-xs font-bold text-[#111111] uppercase tracking-wider font-mono">
+              Galactic Gate Network Transit Telemetry Logs
+            </h4>
           </div>
+          <span className="text-[10px] text-[#777777] font-mono">Real-time Subspace Feed</span>
         </div>
 
-        {/* DHD Dialing Terminal */}
-        {activeGate && (
-          <div className="lg:col-span-7 border border-[#dedede] bg-white p-6 space-y-6">
-            <div className="border-b border-[#eeeeee] pb-4">
-              <span className="text-[10px] font-mono text-[#777777] uppercase tracking-widest">
-                DIAL-HOME DEVICE (DHD) TERMINAL
-              </span>
-              <h3 className="text-xl font-bold text-[#111111] mt-0.5">{activeGate.name}</h3>
-              <p className="text-xs text-[#666666] mt-1 leading-relaxed">{activeGate.description}</p>
+        <div className="space-y-1 font-mono text-xs text-[#555555]">
+          {logs.map((log, index) => (
+            <div key={index} className="flex items-start gap-2 py-0.5">
+              <span className="text-[10px] text-[#999999] shrink-0">[{new Date().toLocaleTimeString()}]</span>
+              <span className="text-[#333333]">{log}</span>
             </div>
-
-            <div className="bg-[#fafafa] p-4 border border-[#dedede] space-y-3">
-              <span className="text-[10px] font-bold text-[#777777] uppercase block">Chevron Sequence ({dialingSequence.length}/7)</span>
-              <div className="flex gap-2 min-h-[40px] items-center">
-                {dialingSequence.length === 0 ? (
-                  <span className="text-xs text-[#999999] font-mono italic">Awaiting chevron inputs...</span>
-                ) : (
-                  dialingSequence.map((sym, idx) => (
-                    <span key={idx} className="w-8 h-8 bg-[#111111] text-white font-mono text-sm font-bold flex items-center justify-center animate-bounce">
-                      {sym}
-                    </span>
-                  ))
-                )}
-              </div>
-            </div>
-
-            {/* Glyph Buttons */}
-            <div className="space-y-3">
-              <span className="text-xs font-bold text-[#111111] uppercase tracking-wider">Select Glyphs to Dial</span>
-              <div className="grid grid-cols-4 sm:grid-cols-7 gap-3">
-                {['♄', '♃', '♂', '♀', '☿', '☉', '♅', '♆', '♁', '☽'].map((sym, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    disabled={isDialing}
-                    onClick={() => handleDialChevron(sym)}
-                    className="h-12 bg-[#fafafa] border border-[#dedede] text-xl font-bold text-[#111111] hover:border-[#111111] hover:bg-neutral-100 transition-colors cursor-pointer disabled:opacity-50 flex items-center justify-center"
-                  >
-                    {sym}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <button
-              type="button"
-              disabled={isDialing}
-              onClick={() => executeDial(activeGate, ['♄', '♃', '♂', '♀', '☿', '☉', '♅'])}
-              className="w-full py-3 bg-[#111111] text-white text-xs font-bold uppercase tracking-wider hover:bg-[#333333] transition-colors disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
-            >
-              <Zap size={15} />
-              <span>{isDialing ? 'Dialing Chevrons...' : `Engage Wormhole to ${activeGate.name} →`}</span>
-            </button>
-          </div>
-        )}
+          ))}
+        </div>
       </div>
     </div>
   );

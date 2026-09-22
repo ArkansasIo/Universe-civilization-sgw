@@ -1,64 +1,83 @@
 import React from 'react';
 import { PlayerResources } from '../types';
+import { TrendingUp, ShieldAlert, Users, Landmark } from 'lucide-react';
 
 interface HudMetricsProps {
   resources: PlayerResources;
+  netIncome?: number;
+  militaryUpkeep?: number;
+  defconLevel?: number;
 }
 
-export const HudMetrics: React.FC<HudMetricsProps> = ({ resources }) => {
+export const HudMetrics: React.FC<HudMetricsProps> = ({
+  resources,
+  netIncome = 18500,
+  militaryUpkeep = 2400,
+  defconLevel = 0,
+}) => {
+  const totalWorkforce = (resources.miners ?? 0) + (resources.lifers ?? 0);
+  const totalMilitary = (resources.attackUnits ?? 0) + (resources.defenseUnits ?? 0) + (resources.superUnits ?? 0);
+
   return (
     <div
       id="hud-metrics-grid"
       className="grid grid-cols-2 md:grid-cols-4 border border-[#dedede] bg-white mb-6 divide-y md:divide-y-0 md:divide-x divide-[#dedede]"
     >
       <div className="p-3 sm:p-4">
-        <span className="block text-[10px] font-bold text-[#777777] uppercase tracking-wider">
-          Naquadah (Sovereign)
+        <span className="block text-[10px] font-bold text-[#777777] uppercase tracking-wider flex items-center gap-1.5">
+          <TrendingUp size={12} className="text-emerald-600" />
+          <span>Net Colonial Revenue</span>
         </span>
         <strong className="block text-xl sm:text-2xl font-bold tracking-tight text-[#111111] my-0.5 font-mono">
-          {resources.naquadah.toLocaleString()}
+          +{netIncome.toLocaleString()}{' '}
+          <span className="text-xs text-[#666666] font-normal">NQ / Turn</span>
         </strong>
         <small className="block text-[10px] text-[#888888]">
-          Protected Vault: {resources.bankedNaquadah.toLocaleString()}
+          Gross natural yield minus military upkeep
         </small>
       </div>
 
       <div className="p-3 sm:p-4">
-        <span className="block text-[10px] font-bold text-[#777777] uppercase tracking-wider">
-          Metal Ore
+        <span className="block text-[10px] font-bold text-[#777777] uppercase tracking-wider flex items-center gap-1.5">
+          <ShieldAlert size={12} className="text-rose-600" />
+          <span>Fleet Maintenance</span>
         </span>
         <strong className="block text-xl sm:text-2xl font-bold tracking-tight text-[#111111] my-0.5 font-mono">
-          {(resources.metal ?? 50000).toLocaleString()}
+          -{militaryUpkeep.toLocaleString()}{' '}
+          <span className="text-xs text-[#666666] font-normal">NQ / Turn</span>
         </strong>
         <small className="block text-[10px] text-[#888888]">
-          Hull alloys & armor plating
+          Supporting {totalMilitary.toLocaleString()} active combat forces
         </small>
       </div>
 
       <div className="p-3 sm:p-4">
-        <span className="block text-[10px] font-bold text-[#777777] uppercase tracking-wider">
-          Crystal Silicate
+        <span className="block text-[10px] font-bold text-[#777777] uppercase tracking-wider flex items-center gap-1.5">
+          <Users size={12} className="text-blue-600" />
+          <span>Workforce & Recruits</span>
         </span>
         <strong className="block text-xl sm:text-2xl font-bold tracking-tight text-[#111111] my-0.5 font-mono">
-          {(resources.crystal ?? 30000).toLocaleString()}
-        </strong>
-        <small className="block text-[10px] text-[#888888]">
-          Circuits, optics & deflector shields
-        </small>
-      </div>
-
-      <div className="p-3 sm:p-4">
-        <span className="block text-[10px] font-bold text-[#777777] uppercase tracking-wider">
-          Deuterium / Power Grid
-        </span>
-        <strong className="block text-xl sm:text-2xl font-bold tracking-tight text-[#111111] my-0.5 font-mono">
-          {(resources.deuterium ?? 15000).toLocaleString()}{' '}
-          <span className="text-xs text-[#666666]">
-            / {(resources.energy ?? 500).toLocaleString()} MW
+          {(resources.untrainedUnits ?? 0).toLocaleString()}{' '}
+          <span className="text-xs text-[#666666] font-normal">
+            (+{resources.unitProduction ?? 10}/t)
           </span>
         </strong>
         <small className="block text-[10px] text-[#888888]">
-          Subspace fuel & reactor energy
+          Workforce: {totalWorkforce.toLocaleString()} miners & engineers
+        </small>
+      </div>
+
+      <div className="p-3 sm:p-4">
+        <span className="block text-[10px] font-bold text-[#777777] uppercase tracking-wider flex items-center gap-1.5">
+          <Landmark size={12} className="text-amber-600" />
+          <span>Bank Security Vault</span>
+        </span>
+        <strong className="block text-xl sm:text-2xl font-bold tracking-tight text-[#111111] my-0.5 font-mono">
+          {resources.bankedNaquadah.toLocaleString()}{' '}
+          <span className="text-xs text-[#666666] font-normal">NQ</span>
+        </strong>
+        <small className="block text-[10px] text-[#888888]">
+          Protected from plundering · 2% daily interest
         </small>
       </div>
     </div>

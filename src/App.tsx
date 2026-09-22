@@ -109,9 +109,12 @@ import { TurnSystemView } from './components/views/TurnSystemView';
 import { PlanetaryInvasionView } from './components/views/PlanetaryInvasionView';
 import { StoreBattlePassView } from './components/views/StoreBattlePassView';
 import { AccountProfilesView } from './components/views/AccountProfilesView';
+import { CommanderSystemView } from './components/views/CommanderSystemView';
+import { ProfileSystemView } from './components/views/ProfileSystemView';
 import { MMORPGOgameView } from './components/views/MMORPGOgameView';
 import { HyperspaceView } from './components/views/HyperspaceView';
 import { StellarEncyclopediaView } from './components/views/StellarEncyclopediaView';
+import { StargateNpcRacesView } from './components/views/StargateNpcRacesView';
 
 export default function App() {
   // Persistence Loading
@@ -970,8 +973,10 @@ export default function App() {
   };
 
   // Turn Settlement logic (triggered by UI button or keyboard shortcut)
-  const handleProcessTurn = () => {
-    handleRunCronJob('turn_cron');
+  const handleProcessTurn = (count: number = 1) => {
+    for (let i = 0; i < count; i++) {
+      handleRunCronJob('turn_cron');
+    }
   };
 
   // Bank Deposit
@@ -1957,6 +1962,8 @@ export default function App() {
           resources={resources}
           cronAutoTickEnabled={cronConfig.autoTickEnabled}
           nextTickSeconds={nextTickSeconds}
+          netIncome={netIncome}
+          bankCapacity={bankCapacity}
           onProcessTurn={handleProcessTurn}
           onResetGame={handleResetGame}
           onNavigate={setActiveRoute}
@@ -1983,7 +1990,12 @@ export default function App() {
             )}
 
             {/* Top HUD Metrics Grid */}
-            <HudMetrics resources={resources} />
+            <HudMetrics
+              resources={resources}
+              netIncome={netIncome}
+              militaryUpkeep={militaryUpkeep}
+              defconLevel={profile.defconLevel}
+            />
 
             {/* View Routers */}
             {activeRoute === 'dashboard' && (
@@ -1996,9 +2008,21 @@ export default function App() {
               />
             )}
 
-            {activeRoute === 'account-info' && (
-              <AccountView
+            {activeRoute === 'commander-hq' && (
+              <CommanderSystemView
                 profile={profile}
+                resources={resources}
+                onUpdateResources={(res) => setResources((prev) => ({ ...prev, ...res }))}
+                onUpdateProfile={(updates) => setProfile((prev) => ({ ...prev, ...updates }))}
+              />
+            )}
+
+            {(activeRoute === 'player-profile' ||
+              activeRoute === 'account-info' ||
+              activeRoute === 'account-profiles') && (
+              <ProfileSystemView
+                profile={profile}
+                onUpdateProfile={(updates) => setProfile((prev) => ({ ...prev, ...updates }))}
                 onChangeRace={handleChangeRace}
                 onChangeGovernment={handleChangeGovernment}
                 onToggleVacation={handleToggleVacation}
@@ -2302,6 +2326,17 @@ export default function App() {
               <StargateNetworkView
                 resources={resources}
                 onUpdateResources={(res) => setResources((prev) => ({ ...prev, ...res }))}
+                profile={profile}
+                onUpdateProfile={(updates) => setProfile((prev) => ({ ...prev, ...updates }))}
+                onNavigate={setActiveRoute}
+              />
+            )}
+
+            {activeRoute === 'stargate-npc-races' && (
+              <StargateNpcRacesView
+                playerProfile={profile}
+                resources={resources}
+                onNavigate={setActiveRoute}
               />
             )}
 
@@ -2334,8 +2369,9 @@ export default function App() {
             {(activeRoute === 'race' ||
               activeRoute === 'vacation' ||
               activeRoute === 'ascension') && (
-              <AccountView
+              <ProfileSystemView
                 profile={profile}
+                onUpdateProfile={(updates) => setProfile((prev) => ({ ...prev, ...updates }))}
                 onChangeRace={handleChangeRace}
                 onChangeGovernment={handleChangeGovernment}
                 onToggleVacation={handleToggleVacation}
@@ -2368,14 +2404,6 @@ export default function App() {
               <StoreBattlePassView
                 resources={resources}
                 onUpdateResources={(res) => setResources((prev) => ({ ...prev, ...res }))}
-              />
-            )}
-
-            {activeRoute === 'account-profiles' && (
-              <AccountProfilesView
-                profile={profile}
-                onUpdateProfile={(updates) => setProfile((prev) => ({ ...prev, ...updates }))}
-                onLogout={handleLogout}
               />
             )}
 
